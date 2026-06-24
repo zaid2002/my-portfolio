@@ -1,0 +1,467 @@
+@import "tailwindcss";
+
+/* Animatable angle for the rotating conic border glow (.border-shine). */
+@property --shine-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, "SF Mono", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* Surfaces — zinc-based monochrome, slightly cooler than pure black */
+  --color-background: #0a0a0a;
+  --color-surface: #111114;
+  --color-surface-2: #18181b;
+  --color-border: #1f1f23;
+  --color-border-strong: #2a2a2f;
+
+  /* Text */
+  --color-foreground: #fafafa;
+  --color-muted: #a1a1aa;
+  --color-muted-foreground: #71717a;
+  --color-subtle: #52525b;
+
+  /* Amber accent */
+  --color-accent: #f59e0b;
+  --color-accent-hover: #fbbf24;
+  --color-accent-soft: rgba(245, 158, 11, 0.12);
+  --color-accent-ring: rgba(245, 158, 11, 0.35);
+
+  /* Status */
+  --color-success: #10b981;
+}
+
+/* ---- Theme variants ------------------------------------------------------ */
+
+:root {
+  color-scheme: dark;
+
+  /* Auxiliary surface tints (used inside utilities). */
+  --card-highlight: rgba(255, 255, 255, 0.025);
+  --card-highlight-strong: rgba(255, 255, 255, 0.04);
+  --grid-line: rgba(255, 255, 255, 0.04);
+  --dot-color: rgba(255, 255, 255, 0.06);
+  --hover-surface: rgba(255, 255, 255, 0.05);
+  --gradient-amber-end: #fcd34d;
+  --ambient-tint: 255 255 255; /* space-separated RGB for rgb(var(--…) / α) */
+  --noise-opacity: 0.04;
+  --photo-glow: rgba(245, 158, 11, 0.35);
+
+  /* Glass surfaces (frosted nav / panels) */
+  --glass-bg: rgba(18, 18, 22, 0.55);
+  --glass-bg-strong: rgba(18, 18, 22, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 10px 34px -14px rgba(0, 0, 0, 0.65);
+}
+
+:root.light {
+  color-scheme: light;
+
+  /* Theme tokens — light */
+  --color-background: #fafafa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4f4f5;
+  --color-border: #e4e4e7;
+  --color-border-strong: #d4d4d8;
+  --color-foreground: #18181b;
+  --color-muted: #52525b;
+  --color-muted-foreground: #71717a;
+  --color-subtle: #a1a1aa;
+  --color-accent: #f59e0b;
+  --color-accent-hover: #d97706;
+  --color-accent-soft: rgba(245, 158, 11, 0.1);
+  --color-accent-ring: rgba(245, 158, 11, 0.4);
+  --color-success: #059669;
+
+  /* Auxiliary surface tints — light */
+  --card-highlight: rgba(255, 255, 255, 0.7);
+  --card-highlight-strong: rgba(255, 255, 255, 1);
+  --grid-line: rgba(0, 0, 0, 0.06);
+  --dot-color: rgba(0, 0, 0, 0.08);
+  --hover-surface: rgba(0, 0, 0, 0.04);
+  --gradient-amber-end: #b45309;
+  --ambient-tint: 24 24 27;
+  --noise-opacity: 0.025;
+  --photo-glow: rgba(245, 158, 11, 0.28);
+
+  /* Glass surfaces — light */
+  --glass-bg: rgba(255, 255, 255, 0.6);
+  --glass-bg-strong: rgba(255, 255, 255, 0.8);
+  --glass-border: rgba(0, 0, 0, 0.07);
+  --glass-highlight: rgba(255, 255, 255, 0.85);
+  --glass-shadow: 0 10px 34px -14px rgba(0, 0, 0, 0.2);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    overflow-x: hidden;
+  }
+
+  /* Smooth theme transition (color props only — won't disturb motion-react
+     animations which use transform/opacity). */
+  html,
+  body,
+  body * {
+    transition:
+      background-color 250ms ease,
+      border-color 250ms ease,
+      color 250ms ease,
+      fill 250ms ease;
+  }
+
+  /* Premium selection */
+  ::selection {
+    background-color: var(--color-accent-soft);
+    color: var(--color-accent-hover);
+  }
+
+  /* Slim scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-subtle);
+  }
+
+  /* Focus ring */
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  /* Subtle dotted grid background (theme-aware) */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+
+  .bg-dot {
+    background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .mask-radial-fade {
+    mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+    -webkit-mask-image: radial-gradient(
+      ellipse at center,
+      black 40%,
+      transparent 75%
+    );
+  }
+
+  .mask-bottom-fade {
+    mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent 100%);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Theme-aware gradient text */
+  .text-gradient-amber {
+    background: linear-gradient(
+      180deg,
+      var(--color-foreground) 0%,
+      var(--color-foreground) 60%,
+      var(--gradient-amber-end) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .text-gradient-mono {
+    background: linear-gradient(
+      180deg,
+      var(--color-foreground) 0%,
+      var(--color-muted-foreground) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Card surface with soft inner highlight (theme-aware) */
+  .surface-card {
+    background: linear-gradient(
+      180deg,
+      var(--card-highlight) 0%,
+      transparent 100%
+    );
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .surface-card-strong {
+    background: linear-gradient(
+      180deg,
+      var(--card-highlight-strong) 0%,
+      transparent 100%
+    );
+    background-color: var(--color-surface-2);
+    border: 1px solid var(--color-border-strong);
+  }
+
+  /* Frosted glass panel — translucent, blurred, with a top sheen */
+  .glass-panel {
+    background-color: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 0 var(--glass-highlight);
+  }
+  .glass-panel-strong {
+    background-color: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    box-shadow:
+      var(--glass-shadow),
+      inset 0 1px 0 0 var(--glass-highlight);
+  }
+
+  /* Subtle noise texture (theme-aware opacity) */
+  .noise::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--noise-opacity);
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Marquee animation */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  /* Glow utilities */
+  .shadow-amber-glow {
+    box-shadow:
+      0 0 0 1px rgba(245, 158, 11, 0.2),
+      0 8px 30px -8px rgba(245, 158, 11, 0.35);
+  }
+
+  /* Rotating conic glow border, revealed on hover */
+  .border-shine {
+    position: relative;
+  }
+  .border-shine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--shine-angle),
+      transparent 0deg,
+      rgba(245, 158, 11, 0.18) 45deg,
+      var(--color-accent) 80deg,
+      var(--color-accent-hover) 95deg,
+      var(--color-accent) 110deg,
+      rgba(245, 158, 11, 0.18) 145deg,
+      transparent 200deg,
+      transparent 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 350ms ease;
+  }
+  .border-shine:hover::before {
+    opacity: 1;
+    animation: shine-rotate 2.6s linear infinite;
+  }
+
+  @keyframes shine-rotate {
+    to {
+      --shine-angle: 360deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .border-shine:hover::before {
+      animation: none;
+    }
+  }
+
+  /* Tap-to-glow — mobile only. Same rotating conic border as .border-shine,
+     but triggered by an `.is-glowing` class on tap instead of :hover. */
+  @media (max-width: 767px) {
+    .tap-glow {
+      position: relative;
+      transition:
+        box-shadow 350ms ease,
+        border-color 300ms ease;
+    }
+    .tap-glow::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      padding: 1.5px;
+      border-radius: inherit;
+      background: conic-gradient(
+        from var(--shine-angle),
+        transparent 0deg,
+        rgba(245, 158, 11, 0.18) 45deg,
+        var(--color-accent) 80deg,
+        var(--color-accent-hover) 95deg,
+        var(--color-accent) 110deg,
+        rgba(245, 158, 11, 0.18) 145deg,
+        transparent 200deg,
+        transparent 360deg
+      );
+      -webkit-mask:
+        linear-gradient(#000 0 0) content-box,
+        linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 350ms ease;
+      pointer-events: none;
+    }
+    .tap-glow.is-glowing::before {
+      opacity: 1;
+      animation: shine-rotate 2.6s linear infinite;
+    }
+    .tap-glow.is-glowing {
+      box-shadow: 0 0 34px -8px rgba(245, 158, 11, 0.3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tap-glow.is-glowing::before {
+      animation: none;
+    }
+  }
+
+  /* --- Animated hero background --- */
+
+  /* Drifting amber aurora — GPU transform only */
+  @keyframes aurora-pan {
+    0% {
+      transform: translate3d(-5%, -3%, 0) rotate(0deg) scale(1.25);
+    }
+    33% {
+      transform: translate3d(5%, 2%, 0) rotate(7deg) scale(1.35);
+    }
+    66% {
+      transform: translate3d(-2%, 5%, 0) rotate(-5deg) scale(1.3);
+    }
+    100% {
+      transform: translate3d(-5%, -3%, 0) rotate(0deg) scale(1.25);
+    }
+  }
+  .animate-aurora {
+    animation: aurora-pan 26s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  /* Slowly panning grid — one tile loop, seamless */
+  @keyframes grid-pan {
+    from {
+      background-position: 0 0;
+    }
+    to {
+      background-position: 56px 56px;
+    }
+  }
+  .animate-grid-pan {
+    animation: grid-pan 20s linear infinite;
+  }
+
+  /* Floating ambient particles */
+  @keyframes hero-float {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.18;
+    }
+    50% {
+      transform: translateY(-18px);
+      opacity: 0.6;
+    }
+  }
+  .animate-hero-float {
+    animation: hero-float 7s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-aurora,
+    .animate-grid-pan,
+    .animate-hero-float,
+    .animate-marquee {
+      animation: none;
+    }
+
+    html,
+    body,
+    body * {
+      transition: none !important;
+    }
+  }
+}

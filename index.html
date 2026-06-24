@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="theme-color"
+      content="#fafafa"
+      media="(prefers-color-scheme: light)"
+    />
+    <meta
+      name="theme-color"
+      content="#0a0a0a"
+      media="(prefers-color-scheme: dark)"
+    />
+
+    <!-- No-flash theme boot. Must run synchronously before paint. -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("theme");
+          var preferred =
+            stored ||
+            (window.matchMedia("(prefers-color-scheme: light)").matches
+              ? "light"
+              : "dark");
+          var root = document.documentElement;
+          root.classList.remove("dark", "light");
+          root.classList.add(preferred);
+          root.style.colorScheme = preferred;
+        } catch (e) {}
+      })();
+    </script>
+
+    <title>Zaid Shariff — Frontend Developer</title>
+    <meta
+      name="description"
+      content="Frontend developer building responsive, scalable web applications with Vue, Angular, and React. Based in Pune, India — open to opportunities worldwide."
+    />
+    <meta name="author" content="Zaid Shariff" />
+    <link rel="canonical" href="https://zaidshariff.dev" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Zaid Shariff — Frontend Developer" />
+    <meta
+      property="og:description"
+      content="Crafting fast, accessible, beautifully designed interfaces. Based in Pune, working worldwide."
+    />
+    <meta property="og:site_name" content="Zaid Shariff" />
+    <meta property="og:url" content="https://zaidshariff.dev" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Zaid Shariff — Frontend Developer" />
+    <meta
+      name="twitter:description"
+      content="Crafting fast, accessible, beautifully designed interfaces. Based in Pune, working worldwide."
+    />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

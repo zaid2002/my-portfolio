@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir D:\\\\Personal Projects\\\\claude-portfolio *)",
+      "Bash(npm run *)"
+    ]
+  }
+}
