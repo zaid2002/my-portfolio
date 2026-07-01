@@ -40,10 +40,9 @@ interface Greeting {
 
 const GREETINGS: Greeting[] = [
   { text: "Hello", lang: "en" },
-  { text: "नमस्ते", lang: "hi" },
-  { text: "Bonjour", lang: "fr" },
-  { text: "こんにちは", lang: "ja" },
-  { text: "Hola", lang: "es" },
+  { text: "Welcome", lang: "hi" },
+  { text: "To", lang: "fr" },
+  { text: "My Portfolio", lang: "ja" },
 ];
 
 const GREETING_HOLD = 900; // ms each greeting is held
