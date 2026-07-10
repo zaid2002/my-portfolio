@@ -118,9 +118,9 @@ function ProjectCard({
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
             {project.year} · {project.role}
           </span>
-          {featured && (
+          {(project.badge || featured) && (
             <span className="rounded-full border border-[var(--color-accent-ring)] bg-[var(--color-accent-soft)] px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-[var(--color-accent-hover)]">
-              Featured
+              {project.badge || "Featured"}
             </span>
           )}
         </div>
@@ -198,6 +198,8 @@ function ProjectCard({
             {project.repoHref && (
               <a
                 href={project.repoHref}
+                target="_blank"
+                rel="noreferrer"
                 aria-label={`${project.title} repository`}
                 className="inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)] transition-colors hover:text-foreground"
               >
@@ -208,6 +210,8 @@ function ProjectCard({
             {project.href && (
               <a
                 href={project.href}
+                target="_blank"
+                rel="noreferrer"
                 aria-label={`Open ${project.title}`}
                 className="inline-flex items-center gap-1.5 text-xs text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
               >
